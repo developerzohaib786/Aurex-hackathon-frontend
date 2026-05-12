@@ -1,16 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { currentUser, auth } from "@clerk/nextjs/server";
+import { auth } from "@/auth";
 
 export default async function DashboardPage() {
-  const { userId } = await auth();
+  const session = await auth();
 
-  if (!userId) {
+  if (!session?.user) {
     redirect("/sign-in");
   }
-
-  const user = await currentUser();
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-8">
@@ -24,12 +22,12 @@ export default async function DashboardPage() {
       <div className="rounded-xl border border-black/[.08] p-4 dark:border-white/[.145]">
         <div className="text-sm text-zinc-600 dark:text-zinc-400">Signed in as</div>
         <div className="mt-1 font-medium">
-          {user?.firstName || user?.username || user?.id || userId}
+          {session.user.name || session.user.email}
         </div>
       </div>
 
       <div className="text-sm text-zinc-600 dark:text-zinc-400">
-        If you can see this page, Clerk auth + middleware are working.
+        If you can see this page, NextAuth + middleware are working.
       </div>
     </div>
   );
